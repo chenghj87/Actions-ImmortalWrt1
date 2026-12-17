@@ -76,18 +76,49 @@ jobs:
         if: ${{inputs.multithreading == true}}
         working-directory: ImmortalWrt
         run: |
-          set +o pipefail
-          unset KCONFIG_NOSILENTUPDATE
-          yes "" | make -j$(nproc) V=s
+          set -e
+
+          echo "准备 Linux 内核配置..."
+          make target/linux/prepare V=s
+
+          KERNEL_DIR=$(find build_dir/target-* \
+            -maxdepth 2 -type d \
+            -name 'linux-6.18.64' \
+            -print -quit)
+
+          if [ -z "$KERNEL_DIR" ]; then
+            echo "ERROR: Linux kernel build directory not found"
+            exit 1
+          fi
+
+          echo "Kernel directory: $KERNEL_DIR"
+
+          make -C "$KERNEL_DIR" ARCH=arm64 olddefconfig
+
+          echo "开始正式编译..."
+          make -j$(nproc) V=s
 
       - name: 单线程编译 ImmortalWrt (Build ImmortalWrt single thread)
         if: ${{inputs.multithreading == false}}
         working-directory: ImmortalWrt
         run: |
-          set +o pipefail
-          unset KCONFIG_NOSILENTUPDATE
-          yes "" | make -j1 V=s
+          set -e
 
+          make target/linux/prepare V=s
+
+          KERNEL_DIR=$(find build_dir/target-* \
+            -maxdepth 2 -type d \
+            -name 'linux-6.18.64' \
+            -print -quit)
+
+          if [ -z "$KERNEL_DIR" ]; then
+            echo "ERROR: Linux kernel build directory not found"
+            exit 1
+          fi
+
+          make -C "$KERNEL_DIR" ARCH=arm64 olddefconfig
+
+          make -j1 V=s
       - name: 上传编译结果到 Artifact (Upload build result to Artifact)
         uses: actions/upload-artifact@v4
         with:
