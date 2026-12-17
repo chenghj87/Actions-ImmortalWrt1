@@ -15,6 +15,13 @@
 #!/bin/bash
 
 # Linux 6.18 Kconfig compatibility fix
+
+
+
+#!/bin/bash
+
+# Linux 6.18 Kconfig compatibility fix
+
 KERNEL_CONFIG="target/linux/generic/config-6.18"
 
 if [ ! -f "$KERNEL_CONFIG" ]; then
@@ -25,7 +32,8 @@ fi
 # Explicitly define new kernel configuration symbols
 for CONFIG in \
     "CONFIG_MEMCG_V1" \
-    "CONFIG_CGROUP_FREEZER"
+    "CONFIG_CGROUP_FREEZER" \
+    "CONFIG_CPUSETS_V1"
 do
     if ! grep -q "^# ${CONFIG} is not set$" "$KERNEL_CONFIG" \
        && ! grep -q "^${CONFIG}=" "$KERNEL_CONFIG"; then
