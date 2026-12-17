@@ -10,6 +10,11 @@
 #!/bin/bash
 
 # Linux 6.18 Kconfig compatibility fix
+
+
+#!/bin/bash
+
+# Linux 6.18 Kconfig compatibility fix
 KERNEL_CONFIG="target/linux/generic/config-6.18"
 
 if [ ! -f "$KERNEL_CONFIG" ]; then
@@ -30,3 +35,5 @@ do
 done
 
 echo "Linux 6.18 Kconfig fix completed."
+
+
